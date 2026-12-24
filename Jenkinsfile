@@ -8,7 +8,7 @@ pipeline {
         }
         stage('Build image') {
             steps {
-                bat 'docker build -t devops-app:jenkins .'
+                bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" build -t devops-app:jenkins .'
             }
         }
     }
