@@ -1,5 +1,11 @@
 pipeline {
     agent any
+    environment {
+        DOCKER_DIR = 'C:\\Users\\ganes\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
+        PATH = "${DOCKER_DIR};C:\\Program Files\\Kubernetes\\Minikube;${env.PATH}"
+        KUBECONFIG = 'C:\\Users\\ganes\\.kube\\config'
+        MINIKUBE_HOME = 'C:\\Users\\ganes'
+    }
     stages {
         stage('Check code') {
             steps {
@@ -8,7 +14,15 @@ pipeline {
         }
         stage('Build image') {
             steps {
-                bat '"C:\\Users\\ganes\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t devops-app:jenkins .'
+                bat 'docker build -t devops-app:%BUILD_NUMBER% .'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                bat 'minikube image load devops-app:%BUILD_NUMBER%'
+                bat 'kubectl patch deployment devops-app --type=json -p="[{\\"op\\":\\"replace\\",\\"path\\":\\"/spec/template/spec/containers/0/imagePullPolicy\\",\\"value\\":\\"IfNotPresent\\"}]"'
+                bat 'kubectl set image deployment/devops-app *=devops-app:%BUILD_NUMBER%'
+                bat 'kubectl rollout status deployment/devops-app --timeout=120s'
             }
         }
     }
