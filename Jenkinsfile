@@ -19,7 +19,9 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                bat 'minikube image load devops-app:%BUILD_NUMBER%'
+                bat 'docker save -o app.tar devops-app:%BUILD_NUMBER%'
+                bat 'minikube image load app.tar --alsologtostderr'
+                bat 'minikube image ls'
                 bat 'kubectl patch deployment devops-app --type=json -p="[{\\"op\\":\\"replace\\",\\"path\\":\\"/spec/template/spec/containers/0/imagePullPolicy\\",\\"value\\":\\"IfNotPresent\\"}]"'
                 bat 'kubectl set image deployment/devops-app *=devops-app:%BUILD_NUMBER%'
                 bat 'kubectl rollout status deployment/devops-app --timeout=120s'
